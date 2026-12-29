@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
+import { protect, reviewExitCode } from './protect.mjs';
 import { runSheet } from './sheet.mjs';
 import { pathToFileURL } from 'node:url';
 
@@ -10,8 +11,11 @@ const help = `ASODock • public storefront evidence
   asodock search ios|android COUNTRY "exact phrase" --allow-public [--json]
   asodock format saved.json [--link]
   asodock diff baseline.json later.json
+  asodock protect BEFORE AFTER SCOPE.json --evidence SAVED.json [--fastlane]
   asodock sheet rows.json [--changes-only] [--allow-public]
 
+Protect compares iOS metadata locally using saved evidence. With --fastlane use full Git SHAs.
+Exit 0 = no covered term lost, 1 = ranked term removed, 2 = missing evidence or input error.
 Sheet preserves original fields and adds asodock. Live rows require an approved request,
 allowPublic: true per row and --allow-public. Use --changes-only for confirmed changes.
 For compare, search and live sheet requests, approve sending the public listing (or store),
@@ -123,6 +127,7 @@ function compare(before, after) {
 export async function run(args, request = fetch) {
   if (!args.length || ['-h','--help'].includes(args[0])) return help;
   const [command,...rest] = args;
+  if (command === 'protect') return JSON.stringify(await protect(rest),null,2);
   if (command === 'sheet') {
     const [file,...opts] = rest;
     assert(file && opts.every(x=>['--changes-only','--allow-public'].includes(x)),help);
@@ -154,7 +159,11 @@ export async function run(args, request = fetch) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
-  try { console.log(await run(process.argv.slice(2))); }
+  try {
+    const output=await run(process.argv.slice(2));
+    if(process.argv[2]==='protect')process.exitCode=reviewExitCode(JSON.parse(output));
+    console.log(output);
+  }
   catch (error) {
     console.error('ASODock · ' + error.message);
     process.exitCode = 2;

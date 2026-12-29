@@ -1,6 +1,6 @@
 {
   "name": "asodock-cli",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Compare App Store and Google Play keyword ranks and reuse dated results in Markdown reports.",
   "type": "module",
   "bin": {
@@ -12,6 +12,8 @@
   "files": [
     "cli.mjs",
     "sheet.mjs",
+    "protect.mjs",
+    "LICENSE-fastlane",
     "n8n/",
     "examples/"
   ],
@@ -28,6 +30,8 @@
     "app-store",
     "google-play",
     "keyword-rank",
-    "cli"
+    "cli",
+    "fastlane",
+    "metadata-diff"
   ]
 }

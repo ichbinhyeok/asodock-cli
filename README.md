@@ -7,9 +7,35 @@ Use a public listing and one search phrase to add a dated evidence section to a 
 Node.js 22+ and npm. The executable is `asodock`. This release has no runtime dependencies.
 
 ```sh
-npx --yes github:ichbinhyeok/asodock-cli#v1.1.0 --help
-npm install -g github:ichbinhyeok/asodock-cli#v1.1.0
+npx --yes github:ichbinhyeok/asodock-cli#v1.2.0 --help
+npm install -g github:ichbinhyeok/asodock-cli#v1.2.0
 ```
+
+## Warn when a Fastlane subtitle edit drops a ranked keyword
+
+Run the offline review from a checkout. The two drafts are illustrative. The saved US App Store web observation is dated. The command reads local files and sends nothing.
+
+```sh
+node cli.mjs protect examples/before.json examples/after.json examples/scope.json --evidence examples/daily-planner.json
+```
+
+The sample changes “Daily Planner” to “Daily Organizer”. The word “planner” disappears from the title, subtitle and keyword field together. The saved evidence puts “daily planner” at #1 of 10. The expected exit code is 1. This flags a review, without predicting a future position. If a word moves to the keyword field it stays covered.
+
+For real releases, use the [metadata diff tool](https://asodock.com/tools/app-store-metadata-diff) to download your scope. Obtain an approved comparison with `asodock compare APP_URL US "daily planner" --allow-public --json > saved.json`. Check its date before relying on it. Run this command inside the iOS repo with both commits available.
+
+```sh
+asodock protect "$BASE_SHA" "$HEAD_SHA" aso/rank-scope.json --evidence saved.json --fastlane
+```
+
+Use full commit hashes, a trusted base scope, a reviewed evidence file and an installed copy of the CLI. The default path is fastlane/metadata/en-US with per-field fallback to default. Set fastlane.locale and fastlane.metadataPath in the scope to override it. The scope can protect one to five exact phrases. Include one matching observation per affected phrase. Ambiguous observations, absent results, mismatched scopes and invalid inputs require review. This compares word coverage and uses no stemming or substring matches.
+
+| Exit | Meaning |
+| --- | --- |
+| 0 | No previously covered phrase lost a word |
+| 1 | Every lost phrase has a saved position to review |
+| 2 | Invalid input or at least one lost phrase lacks valid evidence |
+
+For a fresh lookup and a pull request comment, install the [Fastlane GitHub Action](https://github.com/ichbinhyeok/asodock-fastlane-rank-check). [See an actual PR comment](https://github.com/ichbinhyeok/asodock-fastlane-rank-check/pull/1#issuecomment-8172934889).
 
 ## Add a check to an existing spreadsheet workflow
 
