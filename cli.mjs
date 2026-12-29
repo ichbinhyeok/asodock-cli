@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
+import { runSheet } from './sheet.mjs';
 import { pathToFileURL } from 'node:url';
 
 const help = `ASODock • public storefront evidence
@@ -9,8 +10,11 @@ const help = `ASODock • public storefront evidence
   asodock search ios|android COUNTRY "exact phrase" --allow-public [--json]
   asodock format saved.json [--link]
   asodock diff baseline.json later.json
+  asodock sheet rows.json [--changes-only] [--allow-public]
 
-Only compare and search send a request. Approve sending the public listing (or store),
+Sheet preserves original fields and adds asodock. Live rows require an approved request,
+allowPublic: true per row and --allow-public. Use --changes-only for confirmed changes.
+For compare, search and live sheet requests, approve sending the public listing (or store),
 country and query to asodock.com with --allow-public. No API key. No automatic retries.
 --json prints the original response. --link puts the query and app in a browser URL.
 Format and diff read saved responses locally. Use separate files for separate observations.`;
@@ -119,6 +123,13 @@ function compare(before, after) {
 export async function run(args, request = fetch) {
   if (!args.length || ['-h','--help'].includes(args[0])) return help;
   const [command,...rest] = args;
+  if (command === 'sheet') {
+    const [file,...opts] = rest;
+    assert(file && opts.every(x=>['--changes-only','--allow-public'].includes(x)),help);
+    const result=await runSheet(await saved(file),{allowPublic:opts.includes('--allow-public'),
+      changesOnly:opts.includes('--changes-only'),request});
+    return JSON.stringify(result,null,2);
+  }
   if (command === 'diff' && rest.length === 2) return compare(checkResponse(await saved(rest[0])), checkResponse(await saved(rest[1])));
   const local = command === 'format', search = command === 'search';
   assert(local || search || command === 'compare', help);

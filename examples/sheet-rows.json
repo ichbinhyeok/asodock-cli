@@ -1,0 +1,162 @@
+[
+  {
+    "appUrl": "https://apps.apple.com/us/app/id1499198946",
+    "country": "US",
+    "group": "Planning",
+    "source": "Synthetic web fixture",
+    "observedDepth": 50,
+    "checkedAt": "2026-12-27T09:00:00Z",
+    "rank": 17,
+    "keyword": "fixture movement",
+    "evidence": {
+      "country": "US",
+      "store": "ios",
+      "id": "1499198946",
+      "keyword": "fixture movement",
+      "source": "Synthetic web fixture",
+      "observedDepth": 50,
+      "checkedAt": "2026-12-28T09:00:00Z",
+      "dataStatus": "observed",
+      "rank": 23
+    }
+  },
+  {
+    "appUrl": "https://apps.apple.com/us/app/id1499198946",
+    "country": "US",
+    "group": "Duplicate",
+    "source": "Synthetic web fixture",
+    "observedDepth": 50,
+    "checkedAt": "2026-12-27T09:00:00Z",
+    "rank": 17,
+    "keyword": "fixture movement",
+    "evidence": {
+      "country": "US",
+      "store": "ios",
+      "id": "1499198946",
+      "keyword": "fixture movement",
+      "source": "Synthetic web fixture",
+      "observedDepth": 50,
+      "checkedAt": "2026-12-28T09:00:00Z",
+      "dataStatus": "observed",
+      "rank": 23
+    }
+  },
+  {
+    "appUrl": "https://apps.apple.com/us/app/id1499198946",
+    "country": "US",
+    "group": "Planning",
+    "source": "Synthetic web fixture",
+    "observedDepth": 50,
+    "checkedAt": "2026-12-27T09:00:00Z",
+    "rank": 17,
+    "keyword": "fixture shorter",
+    "evidence": {
+      "country": "US",
+      "store": "ios",
+      "id": "1499198946",
+      "keyword": "fixture shorter",
+      "source": "Synthetic web fixture",
+      "observedDepth": 10,
+      "checkedAt": "2026-12-28T09:00:00Z",
+      "dataStatus": "outside-observed-range",
+      "rank": null
+    }
+  },
+  {
+    "appUrl": "https://apps.apple.com/us/app/id1499198946",
+    "country": "US",
+    "group": "Planning",
+    "source": "Synthetic web fixture",
+    "observedDepth": 50,
+    "checkedAt": "2026-12-27T09:00:00Z",
+    "rank": 17,
+    "keyword": "fixture other provider",
+    "evidence": {
+      "country": "US",
+      "store": "ios",
+      "id": "1499198946",
+      "keyword": "fixture other provider",
+      "source": "Other provider",
+      "observedDepth": 50,
+      "checkedAt": "2026-12-28T09:00:00Z",
+      "dataStatus": "observed",
+      "rank": 23
+    }
+  },
+  {
+    "appUrl": "https://apps.apple.com/us/app/id1499198946",
+    "country": "US",
+    "group": "Planning",
+    "source": "Synthetic web fixture",
+    "observedDepth": 50,
+    "checkedAt": "2026-12-27T09:00:00Z",
+    "rank": 17,
+    "keyword": "fixture error",
+    "evidence": {
+      "country": "US",
+      "store": "ios",
+      "id": "1499198946",
+      "keyword": "fixture error",
+      "source": "Synthetic web fixture",
+      "observedDepth": 50,
+      "checkedAt": "2026-12-28T09:00:00Z",
+      "dataStatus": "deferred",
+      "rank": null,
+      "retryAfterSeconds": 45
+    }
+  },
+  {
+    "appUrl": "https://apps.apple.com/us/app/id1499198946",
+    "country": "US",
+    "group": "Planning",
+    "source": "Synthetic web fixture",
+    "observedDepth": 50,
+    "checkedAt": "2026-12-27T09:00:00Z",
+    "rank": 17,
+    "keyword": "fixture no movement",
+    "evidence": {
+      "country": "US",
+      "store": "ios",
+      "id": "1499198946",
+      "keyword": "fixture no movement",
+      "source": "Synthetic web fixture",
+      "observedDepth": 50,
+      "checkedAt": "2026-12-28T09:00:00Z",
+      "dataStatus": "observed",
+      "rank": 17
+    }
+  },
+  {
+    "appUrl": "https://apps.apple.com/us/app/id1499198946",
+    "country": "US",
+    "group": "Planning",
+    "source": "Synthetic web fixture",
+    "observedDepth": 50,
+    "checkedAt": "2026-12-27T09:00:00Z",
+    "rank": null,
+    "keyword": "fixture first baseline",
+    "evidence": {
+      "country": "US",
+      "store": "ios",
+      "id": "1499198946",
+      "keyword": "fixture first baseline",
+      "source": "Synthetic web fixture",
+      "observedDepth": 50,
+      "checkedAt": "2026-12-28T09:00:00Z",
+      "dataStatus": "observed",
+      "rank": 23
+    }
+  },
+  {
+    "appUrl": "https://apps.apple.com/us/app/id1499198946",
+    "country": "US",
+    "group": "Planning",
+    "source": "Synthetic web fixture",
+    "observedDepth": 50,
+    "checkedAt": "2026-12-27T09:00:00Z",
+    "rank": 17,
+    "keyword": "fixture unapproved",
+    "request": "recheck",
+    "allowPublic": false
+  }
+]

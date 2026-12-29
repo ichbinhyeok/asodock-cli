@@ -7,9 +7,15 @@ Use a public listing and one search phrase to add a dated evidence section to a 
 Node.js 22+ and npm. The executable is `asodock`. This release has no runtime dependencies.
 
 ```sh
-npx --yes github:ichbinhyeok/asodock-cli#v1.0.0 --help
-npm install -g github:ichbinhyeok/asodock-cli#v1.0.0
+npx --yes github:ichbinhyeok/asodock-cli#v1.1.0 --help
+npm install -g github:ichbinhyeok/asodock-cli#v1.1.0
 ```
+
+## Add a check to an existing spreadsheet workflow
+
+[Import the n8n workflow](https://github.com/ichbinhyeok/asodock-cli/releases/download/v1.1.0/asodock-sheet-review.json) or run `asodock sheet examples/sheet-rows.json --changes-only` from a clone. The eight synthetic rows yield one confirmed change. A #17 result absent from a later top ten stays unconfirmed. Keep the full review with its last successful reading by omitting `--changes-only`.
+
+The sheet command runs offline unless both `--allow-public` and individual row approvals are present. One live batch sends at most five distinct phrases for one listing and country. The command returns original columns with review data attached. Inspect row statuses even when the process succeeds. [Read the field mapping, limits and replay instructions](n8n/README.md).
 
 ## Try an offline competitor report
 

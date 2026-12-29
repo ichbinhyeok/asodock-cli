@@ -1,0 +1,21 @@
+[
+  {
+    "appUrl": "https://apps.apple.com/us/app/id1499198946",
+    "country": "US",
+    "keyword": "daily planner",
+    "evidence": {
+      "appUrl": "https://apps.apple.com/us/app/id1499198946",
+      "store": "ios",
+      "country": "US",
+      "id": "1499198946",
+      "keyword": "daily planner",
+      "rank": 1,
+      "source": "Apple App Store web",
+      "observedDepth": 10,
+      "checkedAt": "2026-12-29T07:18:45.709Z",
+      "dataStatus": "observed",
+      "language": "en-US",
+      "basis": "live"
+    }
+  }
+]

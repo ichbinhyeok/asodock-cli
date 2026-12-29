@@ -1,0 +1,278 @@
+{
+  "name": "ASODock • Review ASO sheet rows and show confirmed changes",
+  "active": false,
+  "nodes": [
+    {
+      "id": "7abc0231-ce11-4d78-8bb4-000000000001",
+      "name": "Run sample",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "7abc0231-ce11-4d78-8bb4-000000000002",
+      "name": "Offline sample rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Synthetic evidence. Replace this node with Get Row(s) from your own sheet.\nreturn [\n  {\n    \"appUrl\": \"https://apps.apple.com/us/app/id1499198946\",\n    \"country\": \"US\",\n    \"group\": \"Planning\",\n    \"source\": \"Synthetic web fixture\",\n    \"observedDepth\": 50,\n    \"checkedAt\": \"2026-12-27T09:00:00Z\",\n    \"rank\": 17,\n    \"keyword\": \"fixture movement\",\n    \"evidence\": {\n      \"country\": \"US\",\n      \"store\": \"ios\",\n      \"id\": \"1499198946\",\n      \"keyword\": \"fixture movement\",\n      \"source\": \"Synthetic web fixture\",\n      \"observedDepth\": 50,\n      \"checkedAt\": \"2026-12-28T09:00:00Z\",\n      \"dataStatus\": \"observed\",\n      \"rank\": 23\n    }\n  },\n  {\n    \"appUrl\": \"https://apps.apple.com/us/app/id1499198946\",\n    \"country\": \"US\",\n    \"group\": \"Duplicate\",\n    \"source\": \"Synthetic web fixture\",\n    \"observedDepth\": 50,\n    \"checkedAt\": \"2026-12-27T09:00:00Z\",\n    \"rank\": 17,\n    \"keyword\": \"fixture movement\",\n    \"evidence\": {\n      \"country\": \"US\",\n      \"store\": \"ios\",\n      \"id\": \"1499198946\",\n      \"keyword\": \"fixture movement\",\n      \"source\": \"Synthetic web fixture\",\n      \"observedDepth\": 50,\n      \"checkedAt\": \"2026-12-28T09:00:00Z\",\n      \"dataStatus\": \"observed\",\n      \"rank\": 23\n    }\n  },\n  {\n    \"appUrl\": \"https://apps.apple.com/us/app/id1499198946\",\n    \"country\": \"US\",\n    \"group\": \"Planning\",\n    \"source\": \"Synthetic web fixture\",\n    \"observedDepth\": 50,\n    \"checkedAt\": \"2026-12-27T09:00:00Z\",\n    \"rank\": 17,\n    \"keyword\": \"fixture shorter\",\n    \"evidence\": {\n      \"country\": \"US\",\n      \"store\": \"ios\",\n      \"id\": \"1499198946\",\n      \"keyword\": \"fixture shorter\",\n      \"source\": \"Synthetic web fixture\",\n      \"observedDepth\": 10,\n      \"checkedAt\": \"2026-12-28T09:00:00Z\",\n      \"dataStatus\": \"outside-observed-range\",\n      \"rank\": null\n    }\n  },\n  {\n    \"appUrl\": \"https://apps.apple.com/us/app/id1499198946\",\n    \"country\": \"US\",\n    \"group\": \"Planning\",\n    \"source\": \"Synthetic web fixture\",\n    \"observedDepth\": 50,\n    \"checkedAt\": \"2026-12-27T09:00:00Z\",\n    \"rank\": 17,\n    \"keyword\": \"fixture other provider\",\n    \"evidence\": {\n      \"country\": \"US\",\n      \"store\": \"ios\",\n      \"id\": \"1499198946\",\n      \"keyword\": \"fixture other provider\",\n      \"source\": \"Other provider\",\n      \"observedDepth\": 50,\n      \"checkedAt\": \"2026-12-28T09:00:00Z\",\n      \"dataStatus\": \"observed\",\n      \"rank\": 23\n    }\n  },\n  {\n    \"appUrl\": \"https://apps.apple.com/us/app/id1499198946\",\n    \"country\": \"US\",\n    \"group\": \"Planning\",\n    \"source\": \"Synthetic web fixture\",\n    \"observedDepth\": 50,\n    \"checkedAt\": \"2026-12-27T09:00:00Z\",\n    \"rank\": 17,\n    \"keyword\": \"fixture error\",\n    \"evidence\": {\n      \"country\": \"US\",\n      \"store\": \"ios\",\n      \"id\": \"1499198946\",\n      \"keyword\": \"fixture error\",\n      \"source\": \"Synthetic web fixture\",\n      \"observedDepth\": 50,\n      \"checkedAt\": \"2026-12-28T09:00:00Z\",\n      \"dataStatus\": \"deferred\",\n      \"rank\": null,\n      \"retryAfterSeconds\": 45\n    }\n  },\n  {\n    \"appUrl\": \"https://apps.apple.com/us/app/id1499198946\",\n    \"country\": \"US\",\n    \"group\": \"Planning\",\n    \"source\": \"Synthetic web fixture\",\n    \"observedDepth\": 50,\n    \"checkedAt\": \"2026-12-27T09:00:00Z\",\n    \"rank\": 17,\n    \"keyword\": \"fixture no movement\",\n    \"evidence\": {\n      \"country\": \"US\",\n      \"store\": \"ios\",\n      \"id\": \"1499198946\",\n      \"keyword\": \"fixture no movement\",\n      \"source\": \"Synthetic web fixture\",\n      \"observedDepth\": 50,\n      \"checkedAt\": \"2026-12-28T09:00:00Z\",\n      \"dataStatus\": \"observed\",\n      \"rank\": 17\n    }\n  },\n  {\n    \"appUrl\": \"https://apps.apple.com/us/app/id1499198946\",\n    \"country\": \"US\",\n    \"group\": \"Planning\",\n    \"source\": \"Synthetic web fixture\",\n    \"observedDepth\": 50,\n    \"checkedAt\": \"2026-12-27T09:00:00Z\",\n    \"rank\": null,\n    \"keyword\": \"fixture first baseline\",\n    \"evidence\": {\n      \"country\": \"US\",\n      \"store\": \"ios\",\n      \"id\": \"1499198946\",\n      \"keyword\": \"fixture first baseline\",\n      \"source\": \"Synthetic web fixture\",\n      \"observedDepth\": 50,\n      \"checkedAt\": \"2026-12-28T09:00:00Z\",\n      \"dataStatus\": \"observed\",\n      \"rank\": 23\n    }\n  },\n  {\n    \"appUrl\": \"https://apps.apple.com/us/app/id1499198946\",\n    \"country\": \"US\",\n    \"group\": \"Planning\",\n    \"source\": \"Synthetic web fixture\",\n    \"observedDepth\": 50,\n    \"checkedAt\": \"2026-12-27T09:00:00Z\",\n    \"rank\": 17,\n    \"keyword\": \"fixture unapproved\",\n    \"request\": \"recheck\",\n    \"allowPublic\": false\n  }\n].map(json=>({json}));"
+      }
+    },
+    {
+      "id": "7abc0231-ce11-4d78-8bb4-000000000003",
+      "name": "Rows from a parent workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        230
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "7abc0231-ce11-4d78-8bb4-000000000004",
+      "name": "Plan public lookup",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        490,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Leave this false until you have approved the sheet source and public search fields.\nconst allowPublic = false;\nfunction reviewSheet(rows, allowPublic=false, response) {\n  if (!Array.isArray(rows) || !rows.length || rows.length>5000) throw Error('Supply 1–5000 JSON rows.');\n  const schema='asodock.sheet.v1';\n  const key = s => String(s??'').normalize('NFKC').toLowerCase().trim().replace(/\\s+/g,' ');\n  const clean = s => typeof s==='string' && s===s.trim() && s.length>0 && !/[\\p{Cc}]/u.test(s);\n  const integer = s => ['number','string'].includes(typeof s) && /^[1-9][0-9]*$/.test(String(s)) &&\n    Number.isSafeInteger(Number(s)) ? Number(s) : null;\n  const date = s => typeof s==='string' && /^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(?:\\.\\d+)?Z$/.test(s)\n    && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10)===s.slice(0,10);\n  function scope(row) {\n    if (!row || typeof row!=='object' || Array.isArray(row)) throw Error('Each row must be a JSON object.');\n    if (row.asodock != null && row.asodock?.schema!==schema) throw Error('Rename the existing asodock column before joining.');\n    const url = row.appUrl, country=String(row.country??'').toUpperCase(), keyword=row.keyword;\n    if (!clean(url) || !/^[A-Z]{2}$/.test(country) || !clean(keyword) || keyword.length>80) return null;\n    const apple=/^https:\\/\\/apps\\.apple\\.com\\/(?:[a-z]{2}\\/)?app\\/(?:[^/?#]+\\/)?id([0-9]+)\\/?(?:[?#].*)?$/i.exec(url);\n    const play=/^https:\\/\\/play\\.google\\.com\\/store\\/apps\\/details\\?([^#]+)/i.exec(url);\n    const ids=play?.[1].split('&').filter(s=>s.startsWith('id='));\n    const id=apple?.[1] ?? (ids?.length===1 ? ids[0].slice(3) : '');\n    if (!apple && !/^[A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+)+$/.test(id)) return null;\n    const store=apple?'ios':'android';\n    if ((row.store && row.store!==store) || (row.appId && String(row.appId)!==id)) return null;\n    const appUrl=apple?'https://apps.apple.com/'+country.toLowerCase()+'/app/id'+id :\n      'https://play.google.com/store/apps/details?id='+id+'&gl='+country;\n    return {appUrl,id,store,country,keyword};\n  }\n\n  function extract(value,s) {\n    if (!value || typeof value!=='object') return {error:'missing-observation'};\n    const v=value.structuredContent??value;\n    const found=Array.isArray(v.observations) ? v.observations.filter(r=>key(r?.keyword)===key(s.keyword)) : [v];\n    if (found.length!==1) return {error:found.length?'ambiguous-observation':'missing-observation'};\n    const r=found[0];\n    if (!r || key(r.keyword)!==key(s.keyword) ||\n      ['store','country','id'].some(field=>String(v[field]??r[field])!==s[field] || String(r[field]??v[field])!==s[field])) {\n      return {error:'scope-mismatch'};\n    }\n    const status=r.dataStatus, depth=integer(r.observedDepth), rank=integer(r.rank);\n    if (status!=='observed' && status!=='outside-observed-range') {\n      return {error:['failed','deferred','lookup-unavailable'].includes(status)?status:'incomplete',\n        retry:integer(r.retryAfterSeconds??v.retryAfterSeconds)};\n    }\n    if (!date(r.checkedAt) || !depth || !clean(r.source) || (status==='observed' ? !rank || rank>depth : r.rank!=null))\n      return {error:'incomplete'};\n    return {reading:{...s,source:r.source,checkedAt:r.checkedAt,observedDepth:depth,rank,dataStatus:status,\n      language:r.language||r.pageLanguage?.reported||r.locale||null,basis:r.basis??null}};\n  }\n\n  const approved = new Map();\n  let first;\n  const pending = rows.map(row=>{\n    const s=scope(row);\n    if (!s) return {state:'invalid-scope'};\n    const old=row.asodock?.lastSuccess;\n    const baseline=old ?? {...s,rank:row.rank,checkedAt:row.checkedAt,source:row.source,\n      observedDepth:row.observedDepth,language:row.language,dataStatus:row.dataStatus||'observed'};\n    const {reading:last,error}=extract(baseline,s);\n    const previous=last?.rank ? last : null;\n    if (old && (error || !previous?.rank)) return {state:'baseline-mismatch',s};\n    if (row.evidence!=null && row.evidence!=='') return {s,previous,saved:true};\n    if (!['missing','recheck'].includes(row.request) || (row.request==='missing' && previous))\n      return {s,previous,state:previous?.rank?'already-covered':'not-selected'};\n    if (!allowPublic || row.allowPublic!==true) return {s,previous,state:'approval-required'};\n    first??=s;\n    if (s.appUrl!==first.appUrl || s.country!==first.country) return {s,previous,state:'separate-batch'};\n    const term=key(s.keyword);\n    if (!approved.has(term) && approved.size>=5) return {s,previous,state:'separate-batch'};\n    approved.set(term,approved.get(term)??s.keyword);\n    return {s,previous,live:true};\n  });\n  const request=first ? {appUrl:first.appUrl,country:first.country,keywords:[...approved.values()]} : null;\n  if (request && response===undefined) return {request};\n  const emitted=new Set(), changes=[];\n  const reviewed=rows.map((row,index)=>{\n    const {state,s,previous,saved,live}=pending[index];\n    const out = {schema,scope:s??null,status:state,lastSuccess:previous??null,lastSuccessAt:previous?.checkedAt??null,\n      current:null,lastRead:row.asodock?.lastRead??null,change:null,retryAfterSeconds:null};\n    const finish = status => ({...row,asodock:{...out,status}});\n    if (state) return finish(state);\n    if (row.includeLink===true) {\n      const sample=['1499198946','org.fossify.calendar','org.isoron.uhabits','com.oristats.habitbull'].includes(s.id);\n      out.recheckUrl='https://asodock.com/tools/'+(s.store==='ios'?'app-store':'google-play')+\n        '-keyword-rank-checker?app='+encodeURIComponent(s.appUrl)+'&country='+s.country+'&keyword='+encodeURIComponent(s.keyword)+\n        '&utm_source=github&utm_medium=sheet&utm_campaign=rank_review'+(sample?'&sample=1':'');\n    }\n    const data=saved?row.evidence:response?.body;\n    if (live) {\n      out.retryAfterSeconds=integer(response?.headers?.['retry-after']??data?.retryAfterSeconds);\n      if (response?.statusCode!==200) return finish(response?.statusCode===429?'rate-limited':'lookup-unavailable');\n    }\n    const {reading:now,error,retry}=extract(data,s);\n    if (error) {\n      out.retryAfterSeconds=retry??out.retryAfterSeconds;\n      return finish(error);\n    }\n    out.current=now;\n    const seen=row.asodock?.lastRead;\n    if (seen && date(seen.checkedAt) && seen.source===now.source && seen.language===now.language &&\n      seen.id===s.id && seen.store===s.store && seen.country===s.country && key(seen.keyword)===key(s.keyword) &&\n      Date.parse(seen.checkedAt)>=Date.parse(now.checkedAt)) {\n      out.current=seen;\n      return finish('already-reviewed');\n    }\n    out.lastRead=now;\n    if (previous) {\n      if (previous.source!==now.source) return finish('source-changed');\n      if (previous.language!==now.language) return finish('language-changed');\n      if (Date.parse(now.checkedAt)<=Date.parse(previous.checkedAt)) return finish('stale-observation');\n      if (now.rank===null && now.observedDepth<previous.rank) return finish('insufficient-depth');\n    }\n    if (now.rank===null) return finish('outside-observed-range');\n    if (previous && previous.observedDepth!==now.observedDepth) return finish('depth-changed');\n    out.lastSuccess=now;\n    out.lastSuccessAt=now.checkedAt;\n    if (!previous) return finish('baseline-added');\n    if (previous.rank===now.rank) return finish('unchanged');\n    const unique=JSON.stringify([s.store,s.id,s.country,key(s.keyword),now.source,now.language,now.checkedAt]);\n    if (emitted.has(unique)) return finish('duplicate-observation');\n    emitted.add(unique);\n    const change={from:previous.rank,to:now.rank,direction:now.rank<previous.rank?'up':'down',\n      positions:Math.abs(now.rank-previous.rank),previousAt:previous.checkedAt};\n    out.change=change;\n    changes.push({...now,...change});\n    return finish('changed');\n  });\n  return {request,reviewed,changes};\n}\nconst rows=$input.all().map(item=>item.json);\nconst {request}=reviewSheet(rows,allowPublic);\nreturn [{json:{rows,request,allowPublic}}];"
+      }
+    },
+    {
+      "id": "7abc0231-ce11-4d78-8bb4-000000000005",
+      "name": "One approved request",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "028cd9fb-f1d0-47ef-a0e7-c16d680d1d21",
+              "leftValue": "={{ Boolean($json.request) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "7abc0231-ce11-4d78-8bb4-000000000006",
+      "name": "Read public ranks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        970,
+        -115
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://asodock.com/api/v1/public/ranks",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.request }}",
+        "options": {
+          "timeout": 30000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": false
+    },
+    {
+      "id": "7abc0231-ce11-4d78-8bb4-000000000007",
+      "name": "Reviewed rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        20
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function reviewSheet(rows, allowPublic=false, response) {\n  if (!Array.isArray(rows) || !rows.length || rows.length>5000) throw Error('Supply 1–5000 JSON rows.');\n  const schema='asodock.sheet.v1';\n  const key = s => String(s??'').normalize('NFKC').toLowerCase().trim().replace(/\\s+/g,' ');\n  const clean = s => typeof s==='string' && s===s.trim() && s.length>0 && !/[\\p{Cc}]/u.test(s);\n  const integer = s => ['number','string'].includes(typeof s) && /^[1-9][0-9]*$/.test(String(s)) &&\n    Number.isSafeInteger(Number(s)) ? Number(s) : null;\n  const date = s => typeof s==='string' && /^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(?:\\.\\d+)?Z$/.test(s)\n    && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10)===s.slice(0,10);\n  function scope(row) {\n    if (!row || typeof row!=='object' || Array.isArray(row)) throw Error('Each row must be a JSON object.');\n    if (row.asodock != null && row.asodock?.schema!==schema) throw Error('Rename the existing asodock column before joining.');\n    const url = row.appUrl, country=String(row.country??'').toUpperCase(), keyword=row.keyword;\n    if (!clean(url) || !/^[A-Z]{2}$/.test(country) || !clean(keyword) || keyword.length>80) return null;\n    const apple=/^https:\\/\\/apps\\.apple\\.com\\/(?:[a-z]{2}\\/)?app\\/(?:[^/?#]+\\/)?id([0-9]+)\\/?(?:[?#].*)?$/i.exec(url);\n    const play=/^https:\\/\\/play\\.google\\.com\\/store\\/apps\\/details\\?([^#]+)/i.exec(url);\n    const ids=play?.[1].split('&').filter(s=>s.startsWith('id='));\n    const id=apple?.[1] ?? (ids?.length===1 ? ids[0].slice(3) : '');\n    if (!apple && !/^[A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+)+$/.test(id)) return null;\n    const store=apple?'ios':'android';\n    if ((row.store && row.store!==store) || (row.appId && String(row.appId)!==id)) return null;\n    const appUrl=apple?'https://apps.apple.com/'+country.toLowerCase()+'/app/id'+id :\n      'https://play.google.com/store/apps/details?id='+id+'&gl='+country;\n    return {appUrl,id,store,country,keyword};\n  }\n\n  function extract(value,s) {\n    if (!value || typeof value!=='object') return {error:'missing-observation'};\n    const v=value.structuredContent??value;\n    const found=Array.isArray(v.observations) ? v.observations.filter(r=>key(r?.keyword)===key(s.keyword)) : [v];\n    if (found.length!==1) return {error:found.length?'ambiguous-observation':'missing-observation'};\n    const r=found[0];\n    if (!r || key(r.keyword)!==key(s.keyword) ||\n      ['store','country','id'].some(field=>String(v[field]??r[field])!==s[field] || String(r[field]??v[field])!==s[field])) {\n      return {error:'scope-mismatch'};\n    }\n    const status=r.dataStatus, depth=integer(r.observedDepth), rank=integer(r.rank);\n    if (status!=='observed' && status!=='outside-observed-range') {\n      return {error:['failed','deferred','lookup-unavailable'].includes(status)?status:'incomplete',\n        retry:integer(r.retryAfterSeconds??v.retryAfterSeconds)};\n    }\n    if (!date(r.checkedAt) || !depth || !clean(r.source) || (status==='observed' ? !rank || rank>depth : r.rank!=null))\n      return {error:'incomplete'};\n    return {reading:{...s,source:r.source,checkedAt:r.checkedAt,observedDepth:depth,rank,dataStatus:status,\n      language:r.language||r.pageLanguage?.reported||r.locale||null,basis:r.basis??null}};\n  }\n\n  const approved = new Map();\n  let first;\n  const pending = rows.map(row=>{\n    const s=scope(row);\n    if (!s) return {state:'invalid-scope'};\n    const old=row.asodock?.lastSuccess;\n    const baseline=old ?? {...s,rank:row.rank,checkedAt:row.checkedAt,source:row.source,\n      observedDepth:row.observedDepth,language:row.language,dataStatus:row.dataStatus||'observed'};\n    const {reading:last,error}=extract(baseline,s);\n    const previous=last?.rank ? last : null;\n    if (old && (error || !previous?.rank)) return {state:'baseline-mismatch',s};\n    if (row.evidence!=null && row.evidence!=='') return {s,previous,saved:true};\n    if (!['missing','recheck'].includes(row.request) || (row.request==='missing' && previous))\n      return {s,previous,state:previous?.rank?'already-covered':'not-selected'};\n    if (!allowPublic || row.allowPublic!==true) return {s,previous,state:'approval-required'};\n    first??=s;\n    if (s.appUrl!==first.appUrl || s.country!==first.country) return {s,previous,state:'separate-batch'};\n    const term=key(s.keyword);\n    if (!approved.has(term) && approved.size>=5) return {s,previous,state:'separate-batch'};\n    approved.set(term,approved.get(term)??s.keyword);\n    return {s,previous,live:true};\n  });\n  const request=first ? {appUrl:first.appUrl,country:first.country,keywords:[...approved.values()]} : null;\n  if (request && response===undefined) return {request};\n  const emitted=new Set(), changes=[];\n  const reviewed=rows.map((row,index)=>{\n    const {state,s,previous,saved,live}=pending[index];\n    const out = {schema,scope:s??null,status:state,lastSuccess:previous??null,lastSuccessAt:previous?.checkedAt??null,\n      current:null,lastRead:row.asodock?.lastRead??null,change:null,retryAfterSeconds:null};\n    const finish = status => ({...row,asodock:{...out,status}});\n    if (state) return finish(state);\n    if (row.includeLink===true) {\n      const sample=['1499198946','org.fossify.calendar','org.isoron.uhabits','com.oristats.habitbull'].includes(s.id);\n      out.recheckUrl='https://asodock.com/tools/'+(s.store==='ios'?'app-store':'google-play')+\n        '-keyword-rank-checker?app='+encodeURIComponent(s.appUrl)+'&country='+s.country+'&keyword='+encodeURIComponent(s.keyword)+\n        '&utm_source=github&utm_medium=sheet&utm_campaign=rank_review'+(sample?'&sample=1':'');\n    }\n    const data=saved?row.evidence:response?.body;\n    if (live) {\n      out.retryAfterSeconds=integer(response?.headers?.['retry-after']??data?.retryAfterSeconds);\n      if (response?.statusCode!==200) return finish(response?.statusCode===429?'rate-limited':'lookup-unavailable');\n    }\n    const {reading:now,error,retry}=extract(data,s);\n    if (error) {\n      out.retryAfterSeconds=retry??out.retryAfterSeconds;\n      return finish(error);\n    }\n    out.current=now;\n    const seen=row.asodock?.lastRead;\n    if (seen && date(seen.checkedAt) && seen.source===now.source && seen.language===now.language &&\n      seen.id===s.id && seen.store===s.store && seen.country===s.country && key(seen.keyword)===key(s.keyword) &&\n      Date.parse(seen.checkedAt)>=Date.parse(now.checkedAt)) {\n      out.current=seen;\n      return finish('already-reviewed');\n    }\n    out.lastRead=now;\n    if (previous) {\n      if (previous.source!==now.source) return finish('source-changed');\n      if (previous.language!==now.language) return finish('language-changed');\n      if (Date.parse(now.checkedAt)<=Date.parse(previous.checkedAt)) return finish('stale-observation');\n      if (now.rank===null && now.observedDepth<previous.rank) return finish('insufficient-depth');\n    }\n    if (now.rank===null) return finish('outside-observed-range');\n    if (previous && previous.observedDepth!==now.observedDepth) return finish('depth-changed');\n    out.lastSuccess=now;\n    out.lastSuccessAt=now.checkedAt;\n    if (!previous) return finish('baseline-added');\n    if (previous.rank===now.rank) return finish('unchanged');\n    const unique=JSON.stringify([s.store,s.id,s.country,key(s.keyword),now.source,now.language,now.checkedAt]);\n    if (emitted.has(unique)) return finish('duplicate-observation');\n    emitted.add(unique);\n    const change={from:previous.rank,to:now.rank,direction:now.rank<previous.rank?'up':'down',\n      positions:Math.abs(now.rank-previous.rank),previousAt:previous.checkedAt};\n    out.change=change;\n    changes.push({...now,...change});\n    return finish('changed');\n  });\n  return {request,reviewed,changes};\n}\nconst {rows,request,allowPublic}=$('Plan public lookup').first().json;\nconst http=request ? $input.first().json : null;\nreturn reviewSheet(rows,allowPublic,http).reviewed.map(json=>({json}));"
+      }
+    },
+    {
+      "id": "7abc0231-ce11-4d78-8bb4-000000000008",
+      "name": "Changes only",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1450,
+        20
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Deliberately omit notes, group names and other original columns.\nreturn $input.all().flatMap(({json:{asodock:a}},index)=>a.status===\"changed\"\n  ? [{json:{...a.current,...a.change},pairedItem:{item:index}}] : []);"
+      }
+    },
+    {
+      "id": "7abc0231-ce11-4d78-8bb4-000000000009",
+      "name": "Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -395
+      ],
+      "parameters": {
+        "width": 800,
+        "height": 300,
+        "color": 5,
+        "content": "# Compare approved public ranks with your existing sheet\nManual run uses eight synthetic rows and makes **zero searches**. Expect a single 17 → 23 change.\n\nReplace Offline sample rows with Google Sheets Get Row(s), or call the sub-workflow with one item per row. Preserve columns. Provide appUrl, country, keyword, rank, source, checkedAt (UTC), observedDepth and language when known.\n\nLive reads require both allowPublic = true in Plan public lookup and an approved boolean allowPublic per row, plus request = missing or recheck. Never trust flags from an unreviewed sheet. One app, one country and up to five phrases per run."
+      }
+    },
+    {
+      "id": "7abc0231-ce11-4d78-8bb4-000000000010",
+      "name": "Reading the result",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        900,
+        -450
+      ],
+      "parameters": {
+        "width": 750,
+        "height": 255,
+        "color": 3,
+        "content": "# Keep the audit and changes separate\nReviewed rows includes all original columns and asodock status. Retain that state privately for your next run. Changes only emits one row per confirmed movement and can be empty. As a sub-workflow the parent receives this last output.\n\nNo sheet writes or notifications. The host can retain execution details. Check privacy and permissions before connecting a real sheet.\n\n[Fields and CLI replay](https://github.com/ichbinhyeok/asodock-cli/tree/v1.1.0/n8n)"
+      }
+    }
+  ],
+  "connections": {
+    "Run sample": {
+      "main": [
+        [
+          {
+            "node": "Offline sample rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Offline sample rows": {
+      "main": [
+        [
+          {
+            "node": "Plan public lookup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rows from a parent workflow": {
+      "main": [
+        [
+          {
+            "node": "Plan public lookup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan public lookup": {
+      "main": [
+        [
+          {
+            "node": "One approved request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One approved request": {
+      "main": [
+        [
+          {
+            "node": "Read public ranks",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reviewed rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read public ranks": {
+      "main": [
+        [
+          {
+            "node": "Reviewed rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reviewed rows": {
+      "main": [
+        [
+          {
+            "node": "Changes only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  }
+}
