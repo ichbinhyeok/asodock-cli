@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 import { readFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
+import { localCommand } from './localize.mjs';
 import { protect, reviewExitCode } from './protect.mjs';
 import { runSheet } from './sheet.mjs';
 import { pathToFileURL } from 'node:url';
 
 const help = `ASODock • public storefront evidence
 
+  asodock localize sample JP|BR APP_ID [--json]
+  asodock localize STORE APP_ID BASE_COUNTRY TARGET_COUNTRY "English" "local" --allow-public [--json]
   asodock start APP_URL [COUNTRY] --allow-public [--wait]
   asodock resume PREVIOUS.json --allow-public [--wait]
   asodock compare APP_URL COUNTRY "exact phrase" --allow-public [--json] [--link]
@@ -16,12 +19,13 @@ const help = `ASODock • public storefront evidence
   asodock protect BEFORE AFTER SCOPE.json --evidence SAVED.json [--fastlane]
   asodock sheet rows.json [--changes-only] [--allow-public]
 
+Localize approves three public searches. Store and country determine page language. IDs are matched locally.
 Protect compares iOS metadata locally using saved evidence. With --fastlane use full Git SHAs.
 Exit 0 = no covered term lost, 1 = ranked term removed, 2 = missing evidence or input error.
 Sheet preserves original fields and adds asodock. Live rows require an approved request,
 allowPublic: true per row and --allow-public. Use --changes-only for confirmed changes.
 For compare, search and live sheet requests, approve sending the public listing (or store),
-country and query to asodock.com with --allow-public. No API key. No automatic retries.
+country and query to asodock.com with --allow-public. No API key. Only --wait authorizes retries.
 --json prints the original response. --link puts the query and app in a browser URL.
 Format and diff read saved responses locally. Use separate files for separate observations.`;
 const fail = message => { throw new Error(message); };
@@ -63,7 +67,7 @@ function checkResponse(data, expected) {
   assert(search || (app?.store === store && app.id === id), 'App ID mismatch.');
   const depth = r.observedDepth;
   const outside = r.dataStatus === 'outside-observed-range';
-  const recorded = search ? r.leaders.every(row => validRank(row.rank, depth)) :
+  const recorded = search ? r.leaders.length>0 && r.leaders.every(row => validRank(row.rank, depth)) :
     outside ? r.rank == null : r.dataStatus === 'observed' && validRank(r.rank,depth);
   assert(recorded && !['failed','deferred','missing'].includes(r.dataStatus) &&
     typeof r.source === 'string' && r.source.trim() && typeof r.checkedAt === 'string' &&
@@ -79,12 +83,12 @@ function retryHint(seconds) {
 function report(view, flags, saved) {
   const { r, country, store, app, outside, search } = view;
   const result = [
-    '### ' + (store === 'ios' ? 'App Store' : 'Google Play') + ' · ' + country + ' · ' + text(r.keyword), '',
+    '### ' + (store === 'ios' ? 'App Store' : 'Google Play') + ' · ' + country + ' · ' + text(r.keyword) + ' · page language ' + text(r.pageLanguage?.reported ?? r.locale ?? 'unknown'), '',
     text(r.source) + ' · ' + text(r.checkedAt) + ' · ' + r.observedDepth + ' results' +
       (saved ? ' · saved observation' : '') + (r.basis ? ' · capture method ' + text(r.basis) : ''), ''
   ];
   if (search) {
-    for (const row of r.leaders) result.push('- #' + row.rank + ' ' + text(row.title));
+    for (const row of r.leaders) result.push('- #' + row.rank + ' ' + text(row.title) + (row.id?' · '+text(row.id):''));
     result.push('', 'These are organic search results. Product similarity and query volume are unverified.');
     return result.join('\n');
   }
@@ -158,7 +162,7 @@ async function linkCheck(command, rest, request) {
       signal:AbortSignal.timeout(45000)});
     const rpc=await response.json().catch(()=>null);
     const data=rpc?.result?.structuredContent;
-    assert(response.ok && rpc?.id===1 && rpc.jsonrpc==='2.0' && data,'No usable response. Keep the prior file.');
+    assert(response.ok && rpc?.id===1 && rpc.jsonrpc==='2.0' && data,'No usable response. HTTP '+response.status+'. Keep the prior file. '+retryHint(response.headers.get('retry-after')));
     const row=data.observations?.[0],seed=data.discovery?.candidates?.[0];
     if(!keyword && seed) {
       assert(seed.evidence && ['title','description','extra'].includes(seed.field) && phraseOk(seed.keyword),'Missing listing evidence.');
@@ -166,6 +170,7 @@ async function linkCheck(command, rest, request) {
     }
     if(data.store||row)assert(data.store===app.store && data.id===app.id && data.country===country,'Listing scope mismatch.');
     if(row)assert(phraseOk(row.keyword) && normalize(row.keyword)===keyword && data.observations.length===1,'Phrase mismatch.');
+    if(row && row.dataStatus!=='observed')assert(row.rank==null,'Unexpected rank for an unavailable row.');
     if(row?.dataStatus==='observed')assert(row.source && Number.isFinite(Date.parse(row.checkedAt)) &&
       Number.isSafeInteger(row.observedDepth) && validRank(row.rank,row.observedDepth),'Invalid rank evidence.');
     notBefore=data.resume?.notBefore;
@@ -181,6 +186,7 @@ async function linkCheck(command, rest, request) {
 export async function run(args, request = fetch) {
   if (!args.length || ['-h','--help'].includes(args[0])) return help;
   const [command,...rest] = args;
+  if (command==='localize')return localCommand(rest,request);
   if (command==='start'||command==='resume')return linkCheck(command,rest,request);
   if (command === 'protect') return JSON.stringify(await protect(rest),null,2);
   if (command === 'sheet') {
@@ -224,7 +230,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.ar
     console.log(output);
   }
   catch (error) {
-    console.error('ASODock · ' + error.message);
+    console.error('ASODock · ' + (error.name==='TimeoutError'?'Request timed out. No rank claim.':error.message));
     process.exitCode = 2;
   }
 }

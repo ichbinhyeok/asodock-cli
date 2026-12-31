@@ -11,6 +11,7 @@ const fastlaneNames = { title: 'name.txt', subtitle: 'subtitle.txt', keywordFiel
 
 function git(args, maxBuffer = 64 * 1024) {
   return execFileSync('git', ['--literal-pathspecs', ...args], { encoding: 'utf8', timeout: 5000, maxBuffer,
+    env: { ...process.env, GIT_NO_LAZY_FETCH: '1', GIT_ALLOW_PROTOCOL: '', GIT_NO_REPLACE_OBJECTS: '1' },
     stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
