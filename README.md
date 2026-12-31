@@ -2,13 +2,24 @@
 
 Use a public listing and one search phrase to add a dated evidence section to a release review. Keep the JSON for a second check. A teammate can read or compare the files without a connection, API key or developer account.
 
-## Install or run once
+## Start from an app link in this checkout
 
-Node.js 22+ and npm. The executable is `asodock`. This release has no runtime dependencies.
+Clone this repository or use the v1.3.0 tag. With Node.js 22.12 or later, authorize one public listing and the first search suggested by its text. The market comes from the URL or defaults to US. Add a country after the link to override it.
 
 ```sh
-npx --yes github:ichbinhyeok/asodock-cli#v1.2.0 --help
-npm install -g github:ichbinhyeok/asodock-cli#v1.2.0
+node cli.mjs start 'https://play.google.com/store/apps/details?id=org.isoron.uhabits' --allow-public > first.json
+node cli.mjs resume first.json --allow-public > later.json
+```
+
+Inspect the checkpoint before resuming. Use a different output file so a failed attempt leaves the original intact. Resume checks the same phrase. If the store asks you to wait, the file keeps the earliest retry time. Add `--wait` to permit up to three calls in this invocation with a maximum wait of four minutes per interval. Exit 2 means the web observation is incomplete or the input failed. When there is no supported phrase, use `compare` with a phrase of your choice. Keep historical and iTunes Search evidence separate. These commands cannot save an account draft or enable tracking.
+
+## Install or run once
+
+Node.js 22.12+ and npm. The executable is `asodock`. This release has no runtime dependencies.
+
+```sh
+npx --yes github:ichbinhyeok/asodock-cli#v1.3.0 --help
+npm install -g github:ichbinhyeok/asodock-cli#v1.3.0
 ```
 
 ## Warn when a Fastlane subtitle edit drops a ranked keyword
