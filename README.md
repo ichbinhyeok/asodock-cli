@@ -1,38 +1,20 @@
 # ASODock CLI for App Store and Google Play ranks
 
-| Choose a starting point | Run or open |
-| --- | --- |
-| Browser, no install | [Check your app and review phrases](https://asodock.com/tools/keyword-recheck) |
-| Run once, Node.js 22.12+ | `npx --yes github:ichbinhyeok/asodock-cli#v1.5.0 localize sample JP 1499198946` |
-| Choose agent skills | `npx skills add ichbinhyeok/asodock-skills` |
+Check whether a Fastlane edit removes a phrase your app ranks for. Keep your CSV and both drafts local, then compare the same public search before and after release.
 
-> Which competing apps appear for both “daily planner” and “一日の予定” in Japan? Check my app by ID. Use the saved results only.
+[Check your own app in a browser](https://asodock.com/tools/keyword-recheck?via=repo_cli#check) · [Compare a CSV with a draft](https://asodock.com/tools/app-store-metadata-diff?via=repo_cli#applyra) · [Check iOS keywords on Google Play](https://asodock.com/tools/keyword-recheck?via=repo_cli#astro)
 
-On December 29, 2026 the two Japanese App Store web top tens shared **one ID**, 1528015231. Structured (1499198946) was #1 of 11 for the English phrase and absent from 12 local results. Swap in your iOS ID. A missing row says nothing about demand. Recheck the same phrases after release, then choose whether to track them daily.
+Try this with Node.js 22.12+ and npm. After download, the example runs offline.
 
-[Copy a project example](https://github.com/ichbinhyeok/asodock-skills/blob/main/docs/project-recipes.md) · [Install an individual skill](https://github.com/ichbinhyeok/asodock-skills#individual-skills)
+```sh
+npx --yes github:ichbinhyeok/asodock-cli#v1.5.0 release sample applyra
+```
 
-[Recheck public phrases](https://asodock.com/tools/keyword-recheck) · [Compare listing drafts](https://asodock.com/tools/app-store-metadata-diff) · [Check an ASC diff or Fastlane change offline](https://github.com/ichbinhyeok/asodock-cli/blob/v1.5.0/README.md#check-a-report-before-you-ship)
+Look for `lost` on “daily planner”. The edit removes the last occurrence of a phrase marked #1 in a synthetic report. [Use your own files](#check-a-report-before-you-ship) or [check one approved public phrase](#bring-one-query-into-an-existing-review).
+
+For daily checks, select the phrases in the browser and confirm tracking in your account. Free covers five keywords for one app in one market. [Review Starter](https://asodock.com/pricing?via=repo_cli) for a second market or more keywords.
 
 Use a public listing and one search phrase to add a dated evidence section to a release review. Keep the JSON for a second check. A teammate can read or compare the files without a connection, API key or developer account.
-
-## Compare two countries and two phrases
-
-From a checkout, replay [these saved IDs](localization-samples.json) offline. The [US web sample](https://asodock.com/reports/us-keyword-overlap.csv) and [target searches](https://asodock.com/reports/app-store-keyword-localization-ranks.csv) are from December 29, 2026 UTC.
-
-```sh
-node cli.mjs localize sample JP 1499198946
-node cli.mjs localize sample BR com.droid4you.application.wallet --json
-```
-
-For a new decision, replace the IDs, countries and phrases. Each invocation below approves up to three public searches through ASODock's read-only MCP. Only the store, country, phrase and maximum return count are sent. Matching uses IDs locally. Storefront language can differ from the wording you enter.
-
-```sh
-node cli.mjs localize ios 1499198946 US JP "daily planner" "一日の予定" --allow-public
-node cli.mjs localize android com.droid4you.application.wallet US BR "expense tracker" "controle de gastos" --allow-public --json
-```
-
-Inspect source, date, language, basis and depth for each search. A cached reading is still dated. The first comparison changes storefront, the second changes wording in one storefront. Each requires ten IDs on both sides and matching source families. Limited requests stop the batch. On exit 2 keep completed rows and respect the retry time. No missing, unlisted or failed result establishes a rank change. [Review chosen searches](https://asodock.com/tools/keyword-recheck) before enabling tracking.
 
 ## Start from an app link in this checkout
 
@@ -64,7 +46,7 @@ node cli.mjs protect examples/before.json examples/after.json examples/scope.jso
 
 The sample changes “Daily Planner” to “Daily Organizer”. The word “planner” disappears from the title, subtitle and keyword field together. The saved evidence puts “daily planner” at #1 of 10. The expected exit code is 1. This flags a review, without predicting a future position. If a word moves to the keyword field it stays covered.
 
-For real releases, use the [metadata diff tool](https://asodock.com/tools/app-store-metadata-diff) to download your scope. Obtain an approved comparison with `asodock compare APP_URL US "daily planner" --allow-public --json > saved.json`. Check its date before relying on it. Run this command inside the iOS repo with both commits available.
+For real releases, use the [metadata diff tool](https://asodock.com/tools/app-store-metadata-diff?via=repo_cli) to download your scope. Obtain an approved comparison with `asodock compare APP_URL US "daily planner" --allow-public --json > saved.json`. Check its date before relying on it. Run this command inside the iOS repo with both commits available.
 
 ```sh
 asodock protect "$BASE_SHA" "$HEAD_SHA" aso/rank-scope.json --evidence saved.json --fastlane
@@ -106,12 +88,12 @@ After the edit ships, run the first command again into `after.json`. Then run `a
 
 ## Privacy and errors
 
-- On compare and search, `--allow-public` permits one POST to the [public API](https://asodock.com/developers/aso-rank-check-api). It sends only the canonical listing or store, market, phrase and comparison option. No credentials, listing draft, telemetry or tracking enrollment. Avoid private phrases in command history and shared reports.
-- `asodock format before.json --link` adds an optional [browser recheck](https://asodock.com/tools/app-store-keyword-rank-checker) to your report. URLs expose the listing, market and phrase to readers, browser history and server logs. Leave it off for a private report.
+- On compare and search, `--allow-public` permits one POST to the [public API](https://asodock.com/developers/aso-rank-check-api?via=repo_cli). It sends only the canonical listing or store, market, phrase and comparison option. No credentials, listing draft, telemetry or tracking enrollment. Avoid private phrases in command history and shared reports.
+- `asodock format before.json --link` adds an optional [browser recheck](https://asodock.com/tools/app-store-keyword-rank-checker?via=repo_cli) to your report. URLs expose the listing, market and phrase to readers, browser history and server logs. Leave it off for a private report.
 - Use UTF-8 files. If your shell redirects text in another encoding, write UTF-8 explicitly. Check each exit code before appending any report. Code 2 means the command failed or the observation is incomplete. Honor retry hints. Only start and resume with `--wait` may retry.
 - Run `npm test` for offline checks. `npm uninstall -g asodock-cli` removes a global install.
 
-[Metadata diff tool](https://asodock.com/tools/app-store-metadata-diff) · [Evidence templates and skills](https://github.com/ichbinhyeok/asodock-skills) · [MCP setup](https://github.com/ichbinhyeok/asodock-mcp)
+[Metadata diff tool](https://asodock.com/tools/app-store-metadata-diff?via=repo_cli) · [Evidence templates and skills](https://github.com/ichbinhyeok/asodock-skills) · [MCP setup](https://github.com/ichbinhyeok/asodock-mcp)
 
 ## Check a report before you ship
 
@@ -162,3 +144,37 @@ node cli.mjs release keywords.csv scope.json --fastlane old/en-US new/en-US
 Only after approving the target and terms, set `allowPublic` to true in your own scope and add `--allow-public` to the preview command. This sends the canonical public listing, country and selected phrases in one batch. The source CSV, private draft, version and previous ranks stay local. Inspect each `observations[]` entry's `dataStatus`, `source`, `checkedAt`, `language`, `observedDepth` and `rank`. Missing evidence and results outside the checked depth have a null rank. The process completing does not mean every row was observed.
 
 Keep the response private. For a deferred row wait until `resume.notBefore`, then select only the pending terms and repeat with renewed permission. Confirm the live date and market yourself before checking again on days 1, 7 and 14. Compare only like-for-like readings. A web search limited to 12 results cannot show whether a reported #34 or #77 was lost. Nothing is posted, tracked or restored automatically.
+
+## Compare two countries and two phrases
+
+Run this command to compare saved results from Japan.
+
+```sh
+npx --yes github:ichbinhyeok/asodock-cli#v1.5.0 localize sample JP 1499198946
+```
+
+> Which competing apps appear for both “daily planner” and “一日の予定” in Japan? Check my app by ID. Use the saved results only.
+
+On December 29, 2026, the two Japanese App Store web top tens shared **one ID**, 1528015231. Structured (1499198946) was #1 of 11 for the English phrase and absent from 12 local results. Substitute your iOS ID. A missing row says nothing about demand. Recheck the same phrases after release before deciding what to track.
+
+From a checkout, replay [these saved IDs](localization-samples.json) offline. The [US web sample](https://asodock.com/reports/us-keyword-overlap.csv) and [target searches](https://asodock.com/reports/app-store-keyword-localization-ranks.csv) are from December 29, 2026 UTC.
+
+```sh
+node cli.mjs localize sample JP 1499198946
+node cli.mjs localize sample BR com.droid4you.application.wallet --json
+```
+
+For a new decision, replace the IDs, countries and phrases. Each invocation below approves up to three public searches through ASODock's read-only MCP. Only the store, country, phrase and maximum return count are sent. Matching uses IDs locally. Storefront language can differ from the wording you enter.
+
+```sh
+node cli.mjs localize ios 1499198946 US JP "daily planner" "一日の予定" --allow-public
+node cli.mjs localize android com.droid4you.application.wallet US BR "expense tracker" "controle de gastos" --allow-public --json
+```
+
+Inspect source, date, language, basis and depth for each search. A cached reading is still dated. The first comparison changes storefront, the second changes wording in one storefront. Each requires ten IDs on both sides and matching source families. Limited requests stop the batch. On exit 2 keep completed rows and respect the retry time. No missing, unlisted or failed result establishes a rank change. [Review chosen searches](https://asodock.com/tools/keyword-recheck?via=repo_cli) before enabling tracking.
+
+## Use the CLI with an agent
+
+Install the optional agent skills with `npx skills add ichbinhyeok/asodock-skills`. [Copy a project example](https://github.com/ichbinhyeok/asodock-skills/blob/main/docs/project-recipes.md) · [Install an individual skill](https://github.com/ichbinhyeok/asodock-skills#individual-skills)
+
+[Compare listing drafts](https://asodock.com/tools/app-store-metadata-diff?via=repo_cli) · [Check an ASC diff or Fastlane change offline](#check-a-report-before-you-ship)
