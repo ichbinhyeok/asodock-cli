@@ -33,9 +33,9 @@ Open **Reviewed rows** for the full audit. The **Changes only** output should co
 Use a fresh directory and a shell with UTF-8 redirection. Download the example as `sheet-rows.json`. Review the original and the output separately.
 
 ```sh
-npx --yes github:ichbinhyeok/asodock-cli#v1.1.0 sheet sheet-rows.json > reviewed.json
-npx --yes github:ichbinhyeok/asodock-cli#v1.1.0 sheet sheet-rows.json --changes-only
-npx --yes github:ichbinhyeok/asodock-cli#v1.1.0 sheet reviewed.json --changes-only
+npx --yes github:ichbinhyeok/asodock-cli#v1.4.0 sheet sheet-rows.json > reviewed.json
+npx --yes github:ichbinhyeok/asodock-cli#v1.4.0 sheet sheet-rows.json --changes-only
+npx --yes github:ichbinhyeok/asodock-cli#v1.4.0 sheet reviewed.json --changes-only
 ```
 
 Expect one distinct change in the second command and an empty list on replay. To make a **single** approved live batch, use `asodock sheet approved.json --allow-public` with the per-row flags above. Save the full output and retain it. Do not send a second public request to filter results. Filter `asodock.status === "changed"` in your saved audit instead. The sheet command records provider errors per row. A valid run can finish successfully while a lookup is rate-limited.
