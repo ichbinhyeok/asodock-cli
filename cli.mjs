@@ -3,11 +3,14 @@ import { readFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
 import { localCommand } from './localize.mjs';
 import { protect, reviewExitCode } from './protect.mjs';
+import { release } from './release.mjs';
 import { runSheet } from './sheet.mjs';
 import { pathToFileURL } from 'node:url';
 
 const help = `ASODock • public storefront evidence
 
+  asodock release sample astro|applyra
+  asodock release REPORT.csv SCOPE.json [--asc PLAN.json | --fastlane BEFORE_DIR AFTER_DIR] [--allow-public]
   asodock localize sample JP|BR APP_ID [--json]
   asodock localize STORE APP_ID BASE_COUNTRY TARGET_COUNTRY "English" "local" --allow-public [--json]
   asodock start APP_URL [COUNTRY] --allow-public [--wait]
@@ -170,12 +173,25 @@ async function linkCheck(command, rest, request) {
     }
     if(data.store||row)assert(data.store===app.store && data.id===app.id && data.country===country,'Listing scope mismatch.');
     if(row)assert(phraseOk(row.keyword) && normalize(row.keyword)===keyword && data.observations.length===1,'Phrase mismatch.');
-    if(row && row.dataStatus!=='observed')assert(row.rank==null,'Unexpected rank for an unavailable row.');
+    if(row) {
+      for (const key of ['store','country','id']) assert(row[key]==null || row[key]===data[key],'Observation scope mismatch.');
+      if(row.dataStatus!=='observed')assert(row.rank==null,'Unexpected rank for an unavailable row.');
+      if(row.dataStatus==='outside-observed-range')assert(row.source && Number.isFinite(Date.parse(row.checkedAt)) &&
+        Number.isSafeInteger(row.observedDepth) && row.observedDepth>0,'Missing observation depth, source or time.');
+    }
     if(row?.dataStatus==='observed')assert(row.source && Number.isFinite(Date.parse(row.checkedAt)) &&
       Number.isSafeInteger(row.observedDepth) && validRank(row.rank,row.observedDepth),'Invalid rank evidence.');
     notBefore=data.resume?.notBefore;
     if(notBefore)assert(Number.isFinite(Date.parse(notBefore)),'Invalid retry time.');
     assert(row || notBefore || data.status==='needs-keyword',data.error||'No observation was returned.');
+    if(data.resume){
+      const next=data.resume.arguments;
+      assert(notBefore && (!data.resume.tool || data.resume.tool==='compare_public_keyword_ranks') &&
+        (!next || (listing(next.appUrl,country)?.appUrl===app.appUrl && next.country===country &&
+          (next.keyword===keyword || (phraseOk(next.keyword) && normalize(next.keyword)===keyword)) &&
+          next.continuation==='retry' && Object.keys(next).every(k=>['appUrl','country','keyword','continuation'].includes(k)))),
+        'Retry scope mismatch. Keep the original request.');
+    }
     const checkpoint={version:1,appUrl:app.appUrl,country,keyword,notBefore};
     if(!flags.includes('--wait') || !notBefore || attempt===2 || Date.parse(notBefore)-Date.now()>240000)
       return JSON.stringify({...data,checkpoint},null,2);
@@ -186,6 +202,7 @@ async function linkCheck(command, rest, request) {
 export async function run(args, request = fetch) {
   if (!args.length || ['-h','--help'].includes(args[0])) return help;
   const [command,...rest] = args;
+  if (command==='release') return JSON.stringify(await release(rest,request),null,2);
   if (command==='localize')return localCommand(rest,request);
   if (command==='start'||command==='resume')return linkCheck(command,rest,request);
   if (command === 'protect') return JSON.stringify(await protect(rest),null,2);

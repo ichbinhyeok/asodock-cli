@@ -3,7 +3,7 @@
 | Choose a starting point | Run or open |
 | --- | --- |
 | Browser, no install | [Check your app and review phrases](https://asodock.com/tools/keyword-recheck) |
-| Run once, Node.js 22.12+ | `npx --yes github:ichbinhyeok/asodock-cli#v1.4.0 localize sample JP 1499198946` |
+| Run once, Node.js 22.12+ | `npx --yes github:ichbinhyeok/asodock-cli#v1.5.0 localize sample JP 1499198946` |
 | Choose agent skills | `npx skills add ichbinhyeok/asodock-skills` |
 
 > Which competing apps appear for both “daily planner” and “一日の予定” in Japan? Check my app by ID. Use the saved results only.
@@ -11,6 +11,8 @@
 On December 29, 2026 the two Japanese App Store web top tens shared **one ID**, 1528015231. Structured (1499198946) was #1 of 11 for the English phrase and absent from 12 local results. Swap in your iOS ID. A missing row says nothing about demand. Recheck the same phrases after release, then choose whether to track them daily.
 
 [Copy a project example](https://github.com/ichbinhyeok/asodock-skills/blob/main/docs/project-recipes.md) · [Install an individual skill](https://github.com/ichbinhyeok/asodock-skills#individual-skills)
+
+[Recheck public phrases](https://asodock.com/tools/keyword-recheck) · [Compare listing drafts](https://asodock.com/tools/app-store-metadata-diff) · [Check an ASC diff or Fastlane change offline](https://github.com/ichbinhyeok/asodock-cli/blob/v1.5.0/README.md#check-a-report-before-you-ship)
 
 Use a public listing and one search phrase to add a dated evidence section to a release review. Keep the JSON for a second check. A teammate can read or compare the files without a connection, API key or developer account.
 
@@ -34,7 +36,7 @@ Inspect source, date, language, basis and depth for each search. A cached readin
 
 ## Start from an app link in this checkout
 
-Clone this repository or use the v1.4.0 tag. With Node.js 22.12 or later, authorize one public listing and the first search suggested by its text. The market comes from the URL or defaults to US. Add a country after the link to override it.
+Clone this repository or use the v1.5.0 tag. With Node.js 22.12 or later, authorize one public listing and the first search suggested by its text. The market comes from the URL or defaults to US. Add a country after the link to override it.
 
 ```sh
 node cli.mjs start 'https://play.google.com/store/apps/details?id=org.isoron.uhabits' --allow-public > first.json
@@ -48,8 +50,8 @@ Inspect the checkpoint before resuming. Use a different output file so a failed 
 Node.js 22.12+ and npm. The executable is `asodock`. This release has no runtime dependencies.
 
 ```sh
-npx --yes github:ichbinhyeok/asodock-cli#v1.4.0 --help
-npm install -g github:ichbinhyeok/asodock-cli#v1.4.0
+npx --yes github:ichbinhyeok/asodock-cli#v1.5.0 --help
+npm install -g github:ichbinhyeok/asodock-cli#v1.5.0
 ```
 
 ## Warn when a Fastlane subtitle edit drops a ranked keyword
@@ -110,3 +112,53 @@ After the edit ships, run the first command again into `after.json`. Then run `a
 - Run `npm test` for offline checks. `npm uninstall -g asodock-cli` removes a global install.
 
 [Metadata diff tool](https://asodock.com/tools/app-store-metadata-diff) · [Evidence templates and skills](https://github.com/ichbinhyeok/asodock-skills) · [MCP setup](https://github.com/ichbinhyeok/asodock-mcp)
+
+## Check a report before you ship
+
+Try both synthetic examples from this checkout, with no network connection.
+
+```sh
+node cli.mjs release sample astro
+node cli.mjs release sample applyra
+```
+
+The first example pairs a fictional iOS app and Android package. The iOS file lists 34 for “expense tracker” without a source or depth. It stays under `external[].reportedRank`. Google Play still has no observation. The second example flags the last occurrence of “daily planner” from a synthetic #1 report, preserves “budget” with no current rank and excludes a Canadian row. These examples use generic columns. Neither vendor's export format has been verified with a customer file.
+
+1. Copy [astro.json](examples/astro.json) or [applyra.json](examples/applyra.json) to a private scope file. Replace the app ID, store, country, language, release version and one to five selected phrases. Confirm every missing scope field from the original report. Use one app, market and language at a time. For an Android launch set `androidAppId` and set `confirmPair` to true only after confirming the pairing yourself. Translated candidates need a separate review.
+2. Map the export to UTF-8 CSV or TSV. A `keyword` column is required. Optional fields are `appId, store, country, language, rank, previousRank, checkedAt, source, observedDepth, version`. See [the CSV](examples/applyra.csv). Use ISO dates or timestamps with a time zone. Do not map a best rank to a current rank. Blank or `-` means unknown. Missing, invalid, excluded and duplicate rows are distinguished. Differing observations remain separate. Use at most 5,000 rows, 100 columns and 4 MB per input.
+3. Preview locally. Use only files you trust and keep the output private, including approved phrases. For an iOS draft, supply `title`, `subtitle` and `keywordField` in both versions. For Android use `title` and `shortDescription`. An empty string is known empty. Missing fields leave coverage unknown.
+
+```sh
+node cli.mjs release keywords.tsv scope.json
+```
+
+### Before applying an ASC keyword diff
+
+In an already authorized App Store Connect workspace, [ASC's read-only diff](https://github.com/rorkai/app-store-connect-cli-skills/blob/main/skills/asc-aso-audit/SKILL.md) compares local keywords with Apple. Use a private, unused output path. Set the same version and iOS app ID in your scope. Read `name` and `subtitle` from the applicable app-info JSON and `keywords` from the version JSON. Confirm the earlier fields from your own baseline. Set `locale` separately if it differs from the search language.
+
+```sh
+asc metadata keywords diff --app "APP_ID" --version "1.2.3" --platform IOS --dir "./metadata" --output json > private-diff.json
+node cli.mjs release keywords.csv scope.json --asc private-diff.json
+```
+
+Stop here for review. The local check verifies one matching keyword update against `before.keywordField` and `after.keywordField`. It ignores paths in the diff. A new locale or incomplete diff needs manual review. Replay the whole check without Apple credentials using [the synthetic dry run](examples/asc-diff.json).
+
+```sh
+node cli.mjs release examples/applyra.csv examples/applyra.json --asc examples/asc-diff.json
+```
+
+### Check an Applyra CSV against a Fastlane update
+
+For two Fastlane snapshots remove `before` and `after` from the scope and provide the two locale directories explicitly. The local command reads iOS `name.txt`, `subtitle.txt` and `keywords.txt`, or Android `title.txt` and `short_description.txt`. Supply complete folders. For Git commits with a per-file default locale fallback see the [iOS Action](https://github.com/ichbinhyeok/asodock-fastlane-rank-check). Existing agent recommendations can supply a phrase. Keep their rationale and scores outside rank fields.
+
+```sh
+node cli.mjs release keywords.csv scope.json --fastlane old/en-US new/en-US
+```
+
+`coverage` distinguishes exact wording, a moved phrase, retained words, lost words, additions, existing gaps and unknowns. Unchanged indexed fields are skipped, including release-note-only edits. Literal coverage cannot predict indexing or rank changes.
+
+### Recheck after a confirmed store update
+
+Only after approving the target and terms, set `allowPublic` to true in your own scope and add `--allow-public` to the preview command. This sends the canonical public listing, country and selected phrases in one batch. The source CSV, private draft, version and previous ranks stay local. Inspect each `observations[]` entry's `dataStatus`, `source`, `checkedAt`, `language`, `observedDepth` and `rank`. Missing evidence and results outside the checked depth have a null rank. The process completing does not mean every row was observed.
+
+Keep the response private. For a deferred row wait until `resume.notBefore`, then select only the pending terms and repeat with renewed permission. Confirm the live date and market yourself before checking again on days 1, 7 and 14. Compare only like-for-like readings. A web search limited to 12 results cannot show whether a reported #34 or #77 was lost. Nothing is posted, tracked or restored automatically.
