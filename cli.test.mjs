@@ -45,6 +45,7 @@ test('compare only later, same-source app readings',async t=>{
   const checkedAt='2026-12-29T18:05:00Z';
   await assert.rejects(diff({}),/later/);
   await assert.rejects(diff({checkedAt,source:'iTunes Search'}),/Different/);
+  await assert.rejects(diff({checkedAt,observedDepth:99}),/Different/);
   assert.match(await diff({checkedAt,rank:11}),/Up 4/);
   assert.match(await diff({checkedAt,dataStatus:'outside-observed-range',rank:null}),/No numeric change/);
 });

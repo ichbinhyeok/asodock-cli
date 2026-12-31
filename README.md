@@ -1,5 +1,18 @@
 # ASODock CLI for App Store and Google Play ranks
 
+## Turn one public app link into a release review
+
+After approving one public listing and one phrase inferred from it, run the first command in a UTF-8 shell. The second command reads the saved JSON offline. Omit `--link` to keep the search out of browser URLs.
+
+```sh
+npx --yes github:ichbinhyeok/asodock-cli#v1.6.0 start https://apps.apple.com/us/app/id1499198946 --allow-public > first.json
+npx --yes github:ichbinhyeok/asodock-cli#v1.6.0 review first.json --link
+```
+
+For the same check in [Codex](https://asodock.com/integrations/codex), ask the connected agent to call `compare_public_keyword_ranks` with `{"appUrl":"https://apps.apple.com/us/app/id1499198946","country":"US"}`. For local stdio add `confirmPublic: true` after approval. A second listing phrase is an unmeasured candidate. A deferred result may exit with code 2 and still save a checkpoint. Keep any older evidence dated. Retry only after the stated time with permission. Confirm tracking separately.
+
+[Schedule two public checks in n8n](n8n/README.md) or [export a checklist from a Fastlane PR](https://github.com/ichbinhyeok/asodock-fastlane-rank-check/tree/v1.5.0#reuse-selected-results-on-the-next-release).
+
 Check whether a Fastlane edit removes a phrase your app ranks for. Keep your CSV and both drafts local, then compare the same public search before and after release.
 
 [Check your own app in a browser](https://asodock.com/tools/keyword-recheck?via=repo_cli#check) · [Compare a CSV with a draft](https://asodock.com/tools/app-store-metadata-diff?via=repo_cli#applyra) · [Check iOS keywords on Google Play](https://asodock.com/tools/keyword-recheck?via=repo_cli#astro)
@@ -7,7 +20,7 @@ Check whether a Fastlane edit removes a phrase your app ranks for. Keep your CSV
 Try this with Node.js 22.12+ and npm. After download, the example runs offline.
 
 ```sh
-npx --yes github:ichbinhyeok/asodock-cli#v1.5.0 release sample applyra
+npx --yes github:ichbinhyeok/asodock-cli#v1.6.0 release sample applyra
 ```
 
 Look for `lost` on “daily planner”. The edit removes the last occurrence of a phrase marked #1 in a synthetic report. [Use your own files](#check-a-report-before-you-ship) or [check one approved public phrase](#bring-one-query-into-an-existing-review).
@@ -18,7 +31,7 @@ Use a public listing and one search phrase to add a dated evidence section to a 
 
 ## Start from an app link in this checkout
 
-Clone this repository or use the v1.5.0 tag. With Node.js 22.12 or later, authorize one public listing and the first search suggested by its text. The market comes from the URL or defaults to US. Add a country after the link to override it.
+Clone this repository or use the v1.6.0 tag. With Node.js 22.12 or later, authorize one public listing and the first search suggested by its text. The market comes from the URL or defaults to US. Add a country after the link to override it.
 
 ```sh
 node cli.mjs start 'https://play.google.com/store/apps/details?id=org.isoron.uhabits' --allow-public > first.json
@@ -32,8 +45,8 @@ Inspect the checkpoint before resuming. Use a different output file so a failed 
 Node.js 22.12+ and npm. The executable is `asodock`. This release has no runtime dependencies.
 
 ```sh
-npx --yes github:ichbinhyeok/asodock-cli#v1.5.0 --help
-npm install -g github:ichbinhyeok/asodock-cli#v1.5.0
+npx --yes github:ichbinhyeok/asodock-cli#v1.6.0 --help
+npm install -g github:ichbinhyeok/asodock-cli#v1.6.0
 ```
 
 ## Warn when a Fastlane subtitle edit drops a ranked keyword
@@ -150,7 +163,7 @@ Keep the response private. For a deferred row wait until `resume.notBefore`, the
 Run this command to compare saved results from Japan.
 
 ```sh
-npx --yes github:ichbinhyeok/asodock-cli#v1.5.0 localize sample JP 1499198946
+npx --yes github:ichbinhyeok/asodock-cli#v1.6.0 localize sample JP 1499198946
 ```
 
 > Which competing apps appear for both “daily planner” and “一日の予定” in Japan? Check my app by ID. Use the saved results only.

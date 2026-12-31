@@ -1,0 +1,590 @@
+{
+  "name": "Track App Store and Google Play keyword drops in Google Sheets with Slack alerts",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  },
+  "nodes": [
+    {
+      "name": "Hourly UTC",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "40000000-0000-4000-8000-000000000001",
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Manual check",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "id": "40000000-0000-4000-8000-000000000002",
+      "position": [
+        0,
+        180
+      ]
+    },
+    {
+      "name": "Approve public inputs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const settings = {\n  \"enabled\": false,\n  \"postToSlack\": false,\n  \"startHourUTC\": 9,\n  \"weekDayUTC\": null,\n  \"listings\": [\n    {\n      \"store\": \"ios\",\n      \"id\": \"1499198946\",\n      \"country\": \"US\",\n      \"keyword\": \"daily planner\"\n    },\n    {\n      \"store\": \"android\",\n      \"id\": \"org.isoron.uhabits\",\n      \"country\": \"US\",\n      \"keyword\": \"habit tracker\"\n    }\n  ]\n};\nif(settings.enabled!==true)throw Error(\"Review the public listing IDs and phrases before enabling this workflow.\");\nreturn [{json:settings}];"
+      },
+      "id": "40000000-0000-4000-8000-000000000003",
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "name": "Read private ledger",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "alwaysOutputData": true,
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ASODock"
+        },
+        "operation": "read",
+        "options": {}
+      },
+      "id": "40000000-0000-4000-8000-000000000004",
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "name": "Prepare requests",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "function plan(settings,ledger,now){\r\n  if(settings.enabled!==true)throw Error('Review your public inputs and set enabled to true first.');\r\n  const {startHourUTC:hour,weekDayUTC:weekday,listings}=settings;\r\n  const valid=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;\r\n  if(!valid(hour,23)||!(weekday===null||valid(weekday,6))||!Array.isArray(listings)||!listings.length||listings.length>2)throw Error('Expected one or two listings and a UTC schedule.');\r\n  const today=new Date(now);\r\n  const date=today.toISOString().slice(0,10);\r\n  const seen=new Set();\r\n  const requests=[];\r\n  for(const {store,id,country,keyword} of listings){\r\n    const ios=store==='ios';\r\n    if(!(ios||store==='android')||typeof id!=='string'||!(ios?/^\\d{5,15}$/:/^[a-zA-Z]\\w*(?:\\.[a-zA-Z]\\w*)+$/).test(id)||\r\n      typeof country!=='string'||!(/^[A-Z]{2}$/).test(country)||typeof keyword!=='string'||\r\n      !keyword||keyword.length>80||keyword.trim()!==keyword||/[\\x00-\\x1f\\x7f<>]|^[=+@-]/.test(keyword)){\r\n      throw Error('Check store, public ID, uppercase country and a single plain-text phrase.');\r\n    }\r\n    const source=ios?'Apple App Store web':'Google Play web';\r\n    const appUrl=ios?'https://apps.apple.com/'+country.toLowerCase()+'/app/id'+id:'https://play.google.com/store/apps/details?id='+id;\r\n    const scope=[store,id,country,encodeURIComponent(keyword)].join('/');\r\n    if(seen.has(scope))throw Error('Duplicate scope in watch configuration.');\r\n    seen.add(scope);\r\n    if(today.getUTCHours()<hour||weekday!==null&&today.getUTCDay()!==weekday)continue;\r\n    const prior=ledger.filter(r=>r.scope===scope);\r\n    if(new Set(prior.map(r=>r.rowKey)).size!==prior.length)throw Error('Duplicate rowKey. Reconcile your ledger before sending.');\r\n    const ranks=prior.filter(r=>r.kind==='rank').sort((a,b)=>Date.parse(b.checkedAt)-Date.parse(a.checkedAt));\r\n    const previous=ranks[0];\r\n    if(previous && (previous.source!==source||!Number.isFinite(Date.parse(previous.checkedAt))||\r\n        !Number.isInteger(Number(previous.rank))||Number(previous.rank)<1||Number(previous.rank)>Number(previous.observedDepth)||\r\n        Number(previous.baseline)<1||!Number.isInteger(Number(previous.baseline))||!valid(Number(previous.streak),2)))throw Error('Review the previous observation before continuing.');\r\n    const hold=prior.find(r=>r.kind==='retry');\r\n    const attempts=hold?.date===date?Number(hold.attempts):0;\r\n    if(ranks.some(r=>r.date===date)||Date.parse(hold?.retryAt)>now||attempts>=3)continue;\r\n    requests.push({date,store,appId:id,country,keyword,source,scope,attempts,previous,\r\n      interrupted:!!(hold&&previous&&Date.parse(hold.receivedAt)>Date.parse(previous.receivedAt)&&hold.state!=='reused'),\r\n      query:{appUrl,country,keywords:[keyword]}});\r\n  }\r\n  return requests;\r\n}\nconst settings=$(\"Approve public inputs\").first().json;\nreturn plan(settings,$input.all().map(i=>i.json),Date.now()).map(json=>({json}));"
+      },
+      "id": "40000000-0000-4000-8000-000000000005",
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "name": "Check public ranks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "onError": "continueRegularOutput",
+      "retryOnFail": false,
+      "parameters": {
+        "method": "POST",
+        "url": "https://asodock.com/api/v1/public/ranks",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.query }}",
+        "options": {
+          "timeout": 20000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1500
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "40000000-0000-4000-8000-000000000006",
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "name": "Review observations",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "function receive(job,response,now,notify){\r\n  const {date,store,appId,country,keyword,scope,source,previous:old}=job;\r\n  const iso=ms=>new Date(ms).toISOString();\r\n  const receivedAt=iso(now);\r\n  const {statusCode:status,headers={},body={}}=response??{};\r\n  const item=body?.observations?.[0];\r\n  const attempts=job.attempts+1;\r\n  const blocked=(state,wait=3600000)=>{\r\n    const next=new Date(date+'T00:00:00.000Z').getTime()+86400000;\r\n    const delay=Math.max(attempts>=3?next:0,now+wait);\r\n    return {language:'',rowKey:'retry/'+scope,scope,kind:'retry',date,store,appId,country,keyword,source,receivedAt,\r\n      checkedAt:'',rank:'',observedDepth:'',state,basis:'',baseline:'',streak:'',alertKey:'',attempts,\r\n      retryAt:iso(delay),delivery:''};\r\n  };\r\n  const retry=String(headers['retry-after']??headers['Retry-After']??'');\r\n  const hint=/^\\d+$/.test(retry)?Number(retry)*1000:(Date.parse(retry)||0)-now;\r\n  const delay=Math.max(0,hint,...[body?.retryAfterSeconds,item?.retryAfterSeconds].filter(Number.isSafeInteger).map(n=>n*1000));\r\n  if(delay>0||status===429||item?.dataStatus==='deferred'){\r\n    if(now+delay>8.64e15)throw Error('Invalid retry deadline. Stop to review.');\r\n    return blocked(status===429?'HTTP 429':'deferred',delay||86400000);\r\n  }\r\n  if(status!==200)return blocked(status?'HTTP '+status:'request failed');\r\n  if(!item||body.observations.length!==1||item.keyword!==keyword||['store','id','country'].some(k=>{\r\n    const value=k==='store'?store:k==='id'?appId:country;\r\n    return body[k]!==value||k in item&&item[k]!==value;\r\n  }))return blocked('scope mismatch');\r\n  if(item.source!==source)return blocked('source mismatch');\r\n  const {checkedAt,observedDepth,rank,basis}=item;\r\n  const captured=Date.parse(checkedAt);\r\n  if(!Number.isFinite(captured)||!(/^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(?:\\.\\d+)?Z$/).test(checkedAt)||\r\n    captured>now||iso(captured).slice(0,19)!==checkedAt.slice(0,19))return blocked('invalid time');\r\n  if(basis!=='live'||captured<=Date.parse(old?.checkedAt))return blocked('reused');\r\n  if(checkedAt.slice(0,10)!==date||receivedAt.slice(0,10)!==date)return blocked('different UTC date');\r\n  if(item.dataStatus!=='observed'||!Number.isSafeInteger(rank)||rank<1||!Number.isSafeInteger(observedDepth)||rank>observedDepth)return blocked('unconfirmed');\r\n  const language=item.pageLanguage?.reported || item.locale || '';\n  if(!/^[A-Za-z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(language))return blocked('unknown language');\n  if(old && (old.language!==language || Number(old.observedDepth)!==observedDepth))return blocked('language or depth mismatch');\n  const anchor=old?Number(old.baseline):rank;\r\n  const down=rank>anchor;\r\n  const wasAlerted=old?.alertKey;\r\n  const streak=down?Math.min(2,(job.interrupted&&!wasAlerted?0:Number(old?.streak||0))+1):0;\r\n  const fire=streak===2&&!wasAlerted;\r\n  const rowKey='rank/'+scope+'/'+date;\r\n  const alertKey=down?(wasAlerted||(fire?rowKey:'')):'';\r\n  return {language,rowKey,scope,kind:'rank',date,store,appId,country,keyword,source,receivedAt,checkedAt,rank,observedDepth,\r\n    state:!old?'baseline':fire?'confirmed':down?(wasAlerted?'still lower':'first drop'):Number(old.streak)?'recovered':rank===anchor?'held':'improved',\r\n    basis,baseline:down?anchor:rank,streak,alertKey,attempts,retryAt:'',delivery:fire?(notify?'reserved':'local'):'none'};\r\n}\nconst jobs=$(\"Prepare requests\").all();\nconst rows=$input.all();\nconst notify=$(\"Approve public inputs\").first().json.postToSlack===true;\nif(rows.length!==jobs.length)throw Error(\"Incomplete response set. Inspect the execution.\");\nreturn rows.map((r,i)=>({json:receive(jobs[i].json,r.json,Date.now(),notify)}));"
+      },
+      "id": "40000000-0000-4000-8000-000000000007",
+      "position": [
+        1200,
+        0
+      ]
+    },
+    {
+      "name": "Upsert before notifying",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "retryOnFail": false,
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ASODock"
+        },
+        "operation": "appendOrUpdate",
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "rowKey"
+          ],
+          "schema": [
+            {
+              "id": "rowKey",
+              "displayName": "rowKey",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "scope",
+              "displayName": "scope",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "kind",
+              "displayName": "kind",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "store",
+              "displayName": "store",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "appId",
+              "displayName": "appId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "country",
+              "displayName": "country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "keyword",
+              "displayName": "keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "checkedAt",
+              "displayName": "checkedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "receivedAt",
+              "displayName": "receivedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rank",
+              "displayName": "rank",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "observedDepth",
+              "displayName": "observedDepth",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "basis",
+              "displayName": "basis",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "baseline",
+              "displayName": "baseline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "streak",
+              "displayName": "streak",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "alertKey",
+              "displayName": "alertKey",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "attempts",
+              "displayName": "attempts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "retryAt",
+              "displayName": "retryAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "delivery",
+              "displayName": "delivery",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "language",
+              "displayName": "language",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW",
+          "handlingExtraData": "error"
+        }
+      },
+      "id": "40000000-0000-4000-8000-000000000008",
+      "position": [
+        1440,
+        0
+      ]
+    },
+    {
+      "name": "Only reserved alerts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "function alertText(row){\r\n  if(row.kind!=='rank'||row.state!=='confirmed'||row.alertKey!==row.rowKey||row.streak!==2)return '';\r\n  const phrase=row.keyword.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');\r\n  return [row.store,row.appId,row.country,phrase,'#'+row.baseline+' → #'+row.rank+' of '+row.observedDepth,\r\n    'two lower observations',row.language,row.source,row.checkedAt].join(' · ');\r\n}\nif($(\"Approve public inputs\").first().json.postToSlack!==true)return [];\nreturn $input.all().flatMap(({json:row})=>{const text=alertText(row);return text&&row.delivery===\"reserved\"?[{json:{text,alertKey:row.alertKey}}]:[];});"
+      },
+      "id": "40000000-0000-4000-8000-000000000009",
+      "position": [
+        1680,
+        0
+      ]
+    },
+    {
+      "name": "Post confirmed drops",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "retryOnFail": false,
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_TEST_CHANNEL_ID"
+        },
+        "messageType": "text",
+        "text": "={{ $json.text }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false,
+          "unfurl_links": false,
+          "unfurl_media": false
+        }
+      },
+      "id": "40000000-0000-4000-8000-000000000010",
+      "position": [
+        1920,
+        0
+      ]
+    },
+    {
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -360
+      ],
+      "id": "07be33f4-b464-4d43-b22b-033f82d46d17",
+      "parameters": {
+        "content": "## Before your first run\nImport the [header CSV](https://github.com/ichbinhyeok/asodock-cli/blob/v1.6.0/n8n/ledger.csv) into a new private tab named ASODock. Choose the same Google Sheets credential and spreadsheet ID in both Sheets nodes. Use one workflow per sheet and avoid concurrent runs.\n\nReview the public listing IDs, markets and keywords in Approve public inputs. Set enabled to true when ready. Run after startHourUTC. Keep postToSlack false for rehearsal.",
+        "width": 700,
+        "height": 290,
+        "color": 4
+      }
+    },
+    {
+      "name": "Public lookup and checks",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        730,
+        -360
+      ],
+      "id": "bd6e537e-27f1-40b1-9010-b5dd78ec4342",
+      "parameters": {
+        "content": "## What leaves your instance\nASODock receives only the public listing URL, country and one phrase per listing. No Apple or Google Play account is needed.\n\nOnly fresh observations can count. The app, country, keyword, source, language and result depth must match. Failed or mismatched checks record a retry. Use a fresh sheet for a deliberate scope change. Review the ledger before scheduling.",
+        "width": 670,
+        "height": 290,
+        "color": 5
+      }
+    },
+    {
+      "name": "Optional Slack alert",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        -360
+      ],
+      "id": "9a82be1c-cd1b-4768-88fc-18c282e7fcbb",
+      "parameters": {
+        "content": "## Send one alert per decline\nAfter two consecutive lower observations, one row reserves the alert before delivery. The workflow compares against the last stable or improved baseline. Check failed deliveries manually.\n\nSelect your own Slack OAuth credential, replace the channel ID, confirm the channel may see your public terms, then enable postToSlack. Activate scheduling only after a manual review.",
+        "width": 690,
+        "height": 290,
+        "color": 3
+      }
+    }
+  ],
+  "connections": {
+    "Hourly UTC": {
+      "main": [
+        [
+          {
+            "node": "Approve public inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual check": {
+      "main": [
+        [
+          {
+            "node": "Approve public inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approve public inputs": {
+      "main": [
+        [
+          {
+            "node": "Read private ledger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read private ledger": {
+      "main": [
+        [
+          {
+            "node": "Prepare requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare requests": {
+      "main": [
+        [
+          {
+            "node": "Check public ranks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check public ranks": {
+      "main": [
+        [
+          {
+            "node": "Review observations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review observations": {
+      "main": [
+        [
+          {
+            "node": "Upsert before notifying",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert before notifying": {
+      "main": [
+        [
+          {
+            "node": "Only reserved alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only reserved alerts": {
+      "main": [
+        [
+          {
+            "node": "Post confirmed drops",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -1,4 +1,14 @@
-# Compare existing ASO sheet rows in n8n
+# Track public keyword positions in n8n
+
+## Scheduled App Store and Google Play checks
+
+Import [rank-alerts.json](rank-alerts.json) into a new workflow and [ledger.csv](ledger.csv) into a new private Google Sheets tab named ASODock. Use the same document ID and credential in both Sheets nodes. Keep one workflow per ledger, serialize runs and use raw cell values. Select your own approved public listings, markets and keywords. Enable the inputs after review and run manually at or after the configured UTC hour. Leave Slack off for rehearsal.
+
+The first fresh rank establishes a baseline. Two consecutive lower observations for the same listing, country, phrase, source, language and depth reserve one alert. A failed, mismatched or incomplete reading interrupts an unconfirmed decline. Repeated observations cannot establish movement. A recovery permits a later alert. Review retry rows and failed deliveries manually. Use a new ledger for a different scope. The workflow does not send private notes or Google credentials to ASODock. The n8n instance may retain execution data.
+
+Only after verifying the intended Slack audience, choose the Slack credential, set the channel and enable postToSlack. Activate the schedule after a successful manual check. The workflow reserves a notification before delivery, so inspect the run to verify that it arrived. Run `node --test n8n/alerts.test.mjs` locally to simulate both stores without a network request.
+
+## Compare existing ASO sheet rows in n8n
 
 [Download asodock-sheet-review.json](https://github.com/ichbinhyeok/asodock-cli/releases/download/v1.1.0/asodock-sheet-review.json). Import it into a **new** workflow. It ships inactive, with built-in nodes only. A manual run compares eight synthetic rows locally. No store accounts, Google credentials, webhook, scheduled trigger, chat message or sheet write are included.
 
@@ -33,9 +43,9 @@ Open **Reviewed rows** for the full audit. The **Changes only** output should co
 Use a fresh directory and a shell with UTF-8 redirection. Download the example as `sheet-rows.json`. Review the original and the output separately.
 
 ```sh
-npx --yes github:ichbinhyeok/asodock-cli#v1.5.0 sheet sheet-rows.json > reviewed.json
-npx --yes github:ichbinhyeok/asodock-cli#v1.5.0 sheet sheet-rows.json --changes-only
-npx --yes github:ichbinhyeok/asodock-cli#v1.5.0 sheet reviewed.json --changes-only
+npx --yes github:ichbinhyeok/asodock-cli#v1.6.0 sheet sheet-rows.json > reviewed.json
+npx --yes github:ichbinhyeok/asodock-cli#v1.6.0 sheet sheet-rows.json --changes-only
+npx --yes github:ichbinhyeok/asodock-cli#v1.6.0 sheet reviewed.json --changes-only
 ```
 
 Expect one distinct change in the second command and an empty list on replay. To make a **single** approved live batch, use `asodock sheet approved.json --allow-public` with the per-row flags above. Save the full output and retain it. Do not send a second public request to filter results. Filter `asodock.status === "changed"` in your saved audit instead. The sheet command records provider errors per row. A valid run can finish successfully while a lookup is rate-limited.
