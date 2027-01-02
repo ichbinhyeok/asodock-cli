@@ -57,3 +57,21 @@ test('organic results retain market, search depth and limitation',async()=>{
   });
   assert.match(md,/#1 Planner/);assert.match(md,/8 results/);assert.match(md,/unverified/);
 });
+
+test('archive normalizes the country and returns scoped evidence for protect', async () => {
+  const data={ appId:'6443918070', selected:{country:'GB'},
+    summary:{source:'Apple App Store native search',through:'2027-01-02T00:00:00Z'}, total:2,
+    rows:[{country:'GB',language:'en',keyword:'habit',rank:2,depth:250,checkedAt:'2027-01-01T00:46:14Z'}] };
+  const args=['archive','6443918070','gb'];
+  const request=async url=>{
+    assert.equal(url,'https://asodock.com/api/v1/public/native-keywords?country=GB&appId=6443918070');
+    return Response.json(data);
+  };
+  await assert.rejects(run(args,async()=>assert.fail('No request before approval')), /allow-public/);
+  const report=JSON.parse(await run([...args,'--allow-public'],request));
+  assert.equal(report.partial,true);
+  assert.equal(report.observations[0].observedDepth,250);
+  assert.equal(report.observations[0].country,'GB');
+  data.rows[0].country='US';
+  await assert.rejects(run([...args,'--allow-public'],request),/scoped rank evidence/);
+});

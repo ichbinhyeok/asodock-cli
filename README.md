@@ -1,5 +1,15 @@
 # ASODock CLI for App Store and Google Play ranks
 
+## Check terms before editing a title or subtitle
+
+Use an App Store ID and storefront to read the searches where the app appeared in the dated native archive. This command sends only the public ID and storefront to ASODock.
+
+```sh
+npx --yes github:ichbinhyeok/asodock-cli#v1.6.1 archive 6443918070 gb --allow-public > baseline.json
+```
+
+Each observation carries the original time, language, position and depth. Use its recheckUrl to inspect one exact phrase. An empty or partial response only describes the returned sample. To compare an unpublished edit, set protectedKeywords in a local scope file to up to five observed phrases and run the existing protect command with --evidence baseline.json. The draft stays local. Open https://asodock.com/tools/rank-tracker to select terms for daily tracking.
+
 ## Turn one public app link into a release review
 
 After approving one public listing and one phrase inferred from it, run the first command in a UTF-8 shell. The second command reads the saved JSON offline. Omit `--link` to keep the search out of browser URLs.

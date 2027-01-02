@@ -16,6 +16,7 @@ const help = `ASODock • public storefront evidence
   asodock start APP_URL [COUNTRY] --allow-public [--wait]
   asodock resume PREVIOUS.json --allow-public [--wait]
   asodock compare APP_URL COUNTRY "exact phrase" --allow-public [--json] [--link]
+  asodock archive APP_ID COUNTRY --allow-public
   asodock search ios|android COUNTRY "exact phrase" --allow-public [--json]
   asodock review first.json [--link]
   asodock format saved.json [--link]
@@ -262,6 +263,30 @@ export async function run(args, request = fetch) {
   if (!args.length || ['-h','--help'].includes(args[0])) return help;
   const [command,...rest] = args;
   if (command==='release') return JSON.stringify(await release(rest,request),null,2);
+  if (command==='archive') {
+    const [id,market,approval,...extra]=rest;
+    const country=market?.toUpperCase();
+    assert(/^\d{5,15}$/.test(id ?? '') && countryOk(country) &&
+      approval==='--allow-public' && !extra.length,'Usage: asodock archive APP_ID COUNTRY --allow-public');
+    const params=new URLSearchParams({country,appId:id});
+    const response=await request('https://asodock.com/api/v1/public/native-keywords?'+params,{
+      signal:AbortSignal.timeout(15_000),redirect:'error',
+    });
+    const data=await response.json().catch(()=>null);
+    if(!response.ok) fail('Archive lookup unavailable. HTTP '+response.status+'. '+retryHint(response.headers.get('retry-after')));
+    const source='Apple App Store native search';
+    assert(String(data?.appId)===id && data.selected?.country===country && data.summary?.source===source &&
+      Number.isSafeInteger(data.total) && Array.isArray(data.rows),'Unexpected archive response for this app and storefront.');
+    const observations=data.rows.map(row=>{
+      assert(row.country===country && phraseOk(row.keyword) && typeof row.language==='string' &&
+        Number.isSafeInteger(row.rank) && Number.isSafeInteger(row.depth) && row.rank>0 && row.rank<=row.depth &&
+        Number.isFinite(Date.parse(row.checkedAt)),'Archive row is missing scoped rank evidence.');
+      return {id,store:'ios',country,keyword:row.keyword,locale:row.language,rank:row.rank,observedDepth:row.depth,
+        checkedAt:row.checkedAt,source,dataStatus:'observed',recheckUrl:row.recheckUrl};
+    });
+    return JSON.stringify({id,store:'ios',country,basis:'native-archive',total:data.total,
+      partial:data.total>observations.length,archiveThrough:data.summary.through,study:data.study,observations},null,2);
+  }
   if (command==='localize')return localCommand(rest,request);
   if (command==='start'||command==='resume')return linkCheck(command,rest,request);
   if (command === 'protect') return JSON.stringify(await protect(rest),null,2);
